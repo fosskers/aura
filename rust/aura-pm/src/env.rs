@@ -449,6 +449,10 @@ impl Aur {
             self.delmakedeps = true;
         }
 
+        if flags.clean {
+            self.clean = true;
+        }
+
         if let Some(pb) = flags.build.as_deref() {
             self.build = pb.to_path_buf();
         }
@@ -578,6 +582,27 @@ impl TryFrom<RawBackups> for Backups {
 #[cfg(test)]
 mod test {
     use super::*;
+    use aura_pm::flags::Args;
+    use aura_pm::flags::SubCmd;
+    use clap::Parser;
+
+    #[test]
+    fn aur_clean_reconciles_cli_and_config() {
+        for (command, configured, expected) in [
+            ("-A", false, false),
+            ("-Ac", false, true),
+            ("-A", true, true),
+        ] {
+            let args = Args::parse_from(["aura", command, "example"]);
+            let SubCmd::Aur(flags) = args.subcmd else {
+                panic!("expected AUR command");
+            };
+            let mut aur = Aur::try_default().unwrap();
+            aur.clean = configured;
+            aur.reconcile(None, &flags);
+            assert_eq!(aur.clean, expected, "{command}, clean = {configured}");
+        }
+    }
 
     #[test]
     fn empty_config_file() {
