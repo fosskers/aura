@@ -41,7 +41,7 @@ impl std::fmt::Display for Error {
     }
 }
 
-/// The result of inspecting the existance status of a collection of package
+/// The result of inspecting the existence status of a collection of package
 /// names.
 pub struct PkgPartition<'a> {
     /// These packages already have local clones.
